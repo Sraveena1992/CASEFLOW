@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const html=readFileSync(new URL('./bundle/index.html',import.meta.url),'utf8');
+const js=readFileSync(new URL('./bundle/app.js',import.meta.url),'utf8');
+const css=readFileSync(new URL('./bundle/style.css',import.meta.url),'utf8');
+for(const view of ['workspace','governance','about','how','features'])assert.match(html,new RegExp('data-view="'+view+'"'));
+assert.match(js,/function showView\(view\)/);assert.match(js,/event\.preventDefault\(\);showView/);
+assert.match(js,/updateAssuranceCaseOptions/);assert.match(js,/Choose a case in the selector above/);
+assert.match(html,/id="assurance-case"/);
+assert.match(css,/\[data-view-panel\]\[hidden\]/);
+assert.ok(!/id="features"[^>]*class="feature-grid"/.test(html),'Features must be a dedicated view');
+console.log('PASS: separate navigation views, active tab state, scoped assurance case selector');

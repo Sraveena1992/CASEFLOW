@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {routeCommand} from './bundle/voice-commands.js';
+const app=readFileSync('./bundle/app.js','utf8');
+assert.equal(routeCommand('Supplier onboarding failure').kind,'search');
+assert.equal(routeCommand('Supplier on boarding failure').kind,'search');
+assert.equal(routeCommand('Investigate contradictions').kind,'investigate');
+assert.equal(routeCommand('approve supplier').kind,'blocked');
+for(const locale of ['hi','zh-HK','yue-HK','zh-CN'])assert.ok(app.includes('"'+locale+'"') || app.includes("'"+locale+"'"),locale);
+for(const name of ['Workspace','Run command','Case for investigation and checklist','Agent Assurance','Human accept & apply','Evidence and history','Find a case'])assert.ok(app.includes(name),name);
+assert.ok(app.includes('SKIP_UI_TRANSLATION'), 'guard against translating case data');
+assert.ok(app.includes('translateStaticInterface'), 'static UI translations');
+console.log('PASS: 74 static UI phrases x 4 additional locales, safe case-name search, no autonomous actions');

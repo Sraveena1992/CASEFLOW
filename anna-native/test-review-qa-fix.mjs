@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const html=readFileSync(new URL('./bundle/index.html',import.meta.url),'utf8');
+const js=readFileSync(new URL('./bundle/app.js',import.meta.url),'utf8');
+const css=readFileSync(new URL('./bundle/style.css',import.meta.url),'utf8');
+assert.match(html,/id="voice-case-select"/);
+assert.match(html,/Choose a saved case first/);
+assert.match(js,/function updateVoiceCaseOptions\(\)/);
+assert.match(js,/updateVoiceCaseOptions\(\)/);
+assert.match(js,/\$\('voice-case-select'\)\.addEventListener\('change'/);
+assert.match(js,/showView\('home'\);msg\('Signed-in Anna account/);
+assert.match(js,/requestAnimationFrame\(/);
+assert.match(js,/No operation performed/);
+assert.match(css,/\.voice-target select/);
+console.log('PASS: explicit case selector, no silent case selection, initial Home, safe checklist guidance');

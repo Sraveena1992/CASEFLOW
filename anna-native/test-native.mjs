@@ -1,0 +1,9 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import {analyzeCase,buildAnnaPrompt,parseAnnaResponse} from './bundle/agent-core.js';
+const m=JSON.parse(fs.readFileSync('manifest.json')),html=fs.readFileSync('bundle/index.html','utf8'),code=fs.readFileSync('bundle/app.js','utf8');
+assert.deepEqual(m.ui.bundle.external_origins,[]);assert.deepEqual(m.ui.host_api.storage,['get','set']);assert.deepEqual(m.ui.host_api.llm,['complete']);assert.equal(m.ui.bundle.entry,'index.html');assert(!/render\.com|login\.html|signup\.html/i.test(html));assert(!/localStorage|sessionStorage|location\.assign|window\.open/i.test(code));
+for(const id of ['new-case','case-form','evidence-form','audit','analyze','decision-form','reject','export','refresh'])assert(html.includes(`id="${id}"`));
+for(const s of ['AnnaAppRuntime.connect','anna.storage.get','anna.storage.set','if_match','anna.llm.complete','HUMAN_ACCEPTED','HUMAN_REJECTED','EVIDENCE_ADDED'])assert(code.includes(s));
+const c={title:'Vendor',description:'Certificate missing',evidence:[{source:'Email',content:'Certificate missing'}]};const r=analyzeCase(c);assert(r.humanApprovalRequired);assert(!r.independentlyVerified);assert(r.actions.length);assert(buildAnnaPrompt(c,r).includes('UNTRUSTED USER DATA'));const parsed=parseAnnaResponse({text:JSON.stringify({summary:'Missing',findings:[{claim:'Missing cert',status:'SUPPORTED_BY_SUBMITTED_TEXT',evidenceIds:['E1','E999']}],recommendedActions:['Request it'],humanReviewQuestion:'Proceed?'})},['E1']);assert.deepEqual(parsed.findings[0].evidenceIds,['E1']);console.log('PASS: Anna-only manifest, no external login, controls, host calls, evidence audit, AI schema, human review');
+assert(code.includes('Save status uncertain:'));
+assert(code.includes('sameValue('));
+assert(code.includes('No automatic second write'));

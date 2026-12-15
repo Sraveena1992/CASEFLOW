@@ -1,0 +1,44 @@
+{
+  "schema": 2,
+  "required_executas": [],
+  "tags": [
+    "caseflow"
+  ],
+  "ui": {
+    "bundle": {
+      "format": "static-spa",
+      "entry": "index.html",
+      "external_origins": []
+    },
+    "views": [
+      {
+        "name": "main",
+        "title": "CASEFLOW",
+        "default": true,
+        "default_size": {
+          "w": 950,
+          "h": 760
+        },
+        "min_size": {
+          "w": 640,
+          "h": 480
+        }
+      }
+    ],
+    "host_api": {
+      "llm": [
+        "complete"
+      ],
+      "storage": [
+        "get",
+        "set"
+      ],
+      "window": [
+        "ready",
+        "set_title"
+      ]
+    },
+    "csp_overrides": {},
+    "state_merge": "last_writer_wins"
+  }
+}

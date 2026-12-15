@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import {hasOutcomeEvidence,validateClosure,assurance,reviewTimeline} from './bundle/governance-core.js';
+const c={id:'C1',title:'Escalation',description:'Customer cannot sign in',state:'REVIEW',evidence:[{kind:'observation',source:'Customer email',content:'Login is failing'}],history:[{type:'CASE_CREATED',when:'2026-11-07T00:00:00Z',detail:'Created'}]};
+const p={state:'COMPLETE',reason:'Reviewer witnessed test',nextAction:'Monitor 48 hours'};
+assert.equal(hasOutcomeEvidence(c),false);
+assert.match(validateClosure(c,p,true).reason,/Outcome \/ verification/);
+c.evidence.push({kind:'outcome',source:'Reviewer retest',content:'Customer confirmed account access after reset'});
+assert.equal(validateClosure(c,p,false).ok,false);
+assert.equal(validateClosure(c,p,true).ok,true);
+let check=assurance(c,true);assert.equal(check.total,5);assert.equal(check.passed,5);
+c.state='COMPLETE';check=assurance(c,true);assert.equal(check.passed,4);
+c.history.push({type:'HUMAN_ACCEPTED',when:'2026-11-07T01:00:00Z',detail:'REVIEW → COMPLETE'});
+assert.equal(assurance(c,true).passed,5);
+assert.equal(reviewTimeline(c).length,1);
+assert.equal(assurance(c,false).passed,4);
+console.log('PASS: evidence-to-resolution closure guard, human transition, 5 read-only assurance checks');
+
+import {readFileSync} from 'node:fs';
+const js=readFileSync(new URL('./bundle/app.js',import.meta.url),'utf8');
+assert.match(js,/sourceAuditAt:current\.audit\.createdAt/);
+assert.match(js,/\{report:c\.audit\}/);
+assert.match(js,/snapshot=null/);
+console.log('PASS: historical AI and rules-based audit snapshots retained on later edits');

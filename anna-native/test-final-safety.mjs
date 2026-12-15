@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const code=fs.readFileSync('bundle/app.js','utf8');
+const fragment=code.slice(code.indexOf('async function read()'),code.indexOf('function event('));
+const ctx=vm.createContext({KEY:'caseflow/native/v1/cases',busy:false,writeUncertain:false,records:[],lock(b){ctx.busy=b},msg(){},err:String,render(){},setTimeout(fn){fn()},anna:{storage:{}}});
+vm.runInContext(fragment,ctx);
+let writes=0;let value=[];let etag=null;let exists=true;let fail=false;
+ctx.anna.storage.get=async()=>({exists,value,etag});
+ctx.anna.storage.set=async p=>{writes++;if(fail)throw Error('network');value=p.value;etag='v2';return {ok:true}};
+assert.equal(await ctx.mutate(a=>a.push({id:'a'})),false);assert.equal(writes,0);
+etag='v1';assert.equal(await ctx.mutate(a=>a.push({id:'a'})),true);assert.equal(writes,1);assert.equal(ctx.writeUncertain,false);
+fail=true;assert.equal(await ctx.mutate(a=>a.push({id:'b'})),false);assert.equal(ctx.writeUncertain,true);assert.equal(await ctx.mutate(a=>a.push({id:'c'})),false);assert.equal(writes,2);
+assert.match(code,/if\(c\.investigation\)return msg/);assert.match(code,/if\(c\.ai\)return msg/);assert.match(code,/Case changed since review/);assert.match(code,/validateClosure\(c,p,attested\)/);assert.match(code,/Case changed since editing/);
+console.log('PASS: empty existing key revision guard, verified save, uncertain write lock, duplicate AI and stale review source guards');

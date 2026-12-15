@@ -1,0 +1,16 @@
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const html=readFileSync(new URL('./bundle/index.html',import.meta.url),'utf8');
+const js=readFileSync(new URL('./bundle/app.js',import.meta.url),'utf8');
+for(const id of ['case-template','priority-label','priority-context','priority-open','followup-to','followup-generate','followup-body','followup-copy','complete-attest'])assert.ok(html.includes(`id="${id}"`),id);
+for(const t of ['vendor:','customer:','incident:','contract:'])assert.ok(js.includes(t),t);
+assert.match(js,/followupDraft\(c\)/);
+assert.match(js,/No email sent/);
+assert.match(js,/validateClosure\(pick\(\),p,/);
+assert.match(js,/if\(!closure\.ok\)/);
+assert.match(js,/if\(fields\.state==='COMPLETE'/);
+assert.match(html,/Complex cases\./);
+assert.match(html,/Clear next moves/);
+assert.match(html,/shared team roles and cross-edition syncing are not available/);
+assert.doesNotMatch(html,/Admin login|Manager login/);
+console.log('PASS: CASEFLOW premium identity, 4 guided workflows, priority queue, follow-up composer and human completion guard');
