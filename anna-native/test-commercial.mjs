@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const s=fs.readFileSync('bundle/app.js','utf8');
+const nodes={};const $=id=>nodes[id]??=( {textContent:'',reset(){nodes['evidence-confirm'].checked=false;nodes['evidence-source'].value='';}} );
+$('evidence-confirm');$('evidence-source');
+const ctx=vm.createContext({$,Date});
+vm.runInContext(s.slice(s.indexOf('let evidenceTarget=null;'),s.indexOf('function localDay()')),ctx);
+const run=x=>vm.runInContext(x,ctx);
+run("resetEvidenceTarget({id:'a',title:'A'})");$('evidence-confirm').checked=true;$('evidence-source').value='draft A';
+run("resetEvidenceTarget({id:'b',title:'B'})");assert.equal($('evidence-source').value,'');assert.equal($('evidence-confirm').checked,false);assert.equal($('evidence-target').textContent,'Evidence destination: B');
+assert.throws(()=>run("requireEvidenceTarget({id:'a'},'b',true)"));assert.throws(()=>run("requireEvidenceTarget({id:'b'},'b',false)"));run("requireEvidenceTarget({id:'b'},'b',true)");
+assert.equal(run("validDueDate('2026-02-30')"),false);assert.equal(run("validDueDate('2026-12-17')"),true);
+assert.equal(run("JSON.stringify(actionQueue([{id:'a',dueDate:'2026-12-18'},{id:'b',dueDate:'2026-12-16'},{id:'c',state:'COMPLETE'},{id:'d'}],'2026-12-17').map(x=>[x.id,x.status]))"),'[["b","Overdue"],["a","Upcoming"],["d","Unscheduled"]]');
+console.log('PASS: evidence target reset and confirmation, date validation, action queue ordering');
