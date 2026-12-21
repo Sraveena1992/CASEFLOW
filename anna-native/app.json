@@ -2,7 +2,7 @@
   "name": "CASEFLOW",
   "slug": "caseflow",
   "tagline": "Complex cases. Clear next moves.",
-  "description": "Anna-native case intelligence for vendor reviews, customer escalations, operations incidents and contract checks. Organize evidence, inspect workflow-specific gaps, get Anna AI suggestions, prepare editable follow-ups and record human decisions. Private per-account workspace, no external login or shared team access.",
+  "description": "Anna-native case management for vendor reviews, customer escalations, operations incidents and contract checks. Free core: record cases and evidence, run rules-based checklists, draft follow-ups and record human decisions without AI credits. Optional Anna AI analysis, investigation and translation may consume Anna credits. Private per-account workspace; no external login or shared team access.",
   "category": "productivity",
   "pricing_model": "free"
 }
